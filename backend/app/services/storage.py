@@ -37,9 +37,11 @@ class S3Storage:
 
     def __init__(self):
         import boto3
+        from botocore.config import Config
         self.bucket = settings.s3_bucket
         self.client = boto3.client("s3", endpoint_url=settings.s3_endpoint or None, region_name=settings.s3_region or None,
-                                   aws_access_key_id=settings.s3_access_key or None, aws_secret_access_key=settings.s3_secret_key or None)
+                                   aws_access_key_id=settings.s3_access_key or None, aws_secret_access_key=settings.s3_secret_key or None,
+                                   config=Config(signature_version="s3v4", s3={"addressing_style": "path"}))
 
     def put(self, key, data, content_type):
         self.client.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=content_type)
