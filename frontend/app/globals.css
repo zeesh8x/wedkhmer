@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@theme {
+  --color-wine: #4A1F2D; --color-wine-dark: #28151D; --color-gold: #C8A66A; --color-gold-soft: #E7D5AF;
+  --color-ivory: #FAF7F1; --color-cream: #F3EDE3; --color-ink: #252020; --color-muted: #77716C;
+  --color-success: #27845B; --color-warning: #D59B36; --color-line: #E5DCCB;
+  --color-gold-deep: #7D6132;
+  --font-sans: "Figtree Variable", "Noto Sans Khmer", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", "Noto Serif Khmer", Georgia, serif;
+  --font-khmer: "Noto Sans Khmer", "Khmer OS", sans-serif;
+  --font-khmer-serif: "Noto Serif Khmer", "Cormorant Garamond", serif;
+  --font-moul: "Moul", "Noto Serif Khmer", serif;
+}
+body { background: var(--color-ivory); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.04; font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
+.h2 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.12; font-weight: 500; text-wrap: balance; }
+.h3 { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.3; font-weight: 600; }
+/* Khmer needs taller lines, no negative tracking and smaller display sizes. */
+html:lang(km) body { line-height: 1.85; }
+html:lang(km) .h1 { font-family: var(--font-moul); font-weight: 400; font-size: clamp(1.55rem, 3.6vw, 2.7rem); line-height: 1.9; letter-spacing: 0; }
+html:lang(km) .h2 { font-family: var(--font-moul); font-weight: 400; font-size: clamp(1.3rem, 2.6vw, 1.9rem); line-height: 2; }
+html:lang(km) .h3 { font-family: var(--font-khmer-serif); font-weight: 700; font-size: 1.15rem; line-height: 1.9; }
+.wrap { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: 1.25rem; }
+@media (min-width: 768px) { .wrap { padding-inline: 2rem; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

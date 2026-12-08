@@ -1,0 +1,398 @@
+[
+ {
+  "slug": "royal-khmer",
+  "name": {
+   "en": "Royal Khmer",
+   "km": "រាជខ្មែរ"
+  },
+  "category": "traditional",
+  "style": "traditional",
+  "plan": "royal",
+  "languages": [
+   "km",
+   "en"
+  ],
+  "description": {
+   "en": "Gold pediments and kbach borders on deep burgundy, opening like a temple door.",
+   "km": "ក្បាច់មាស លើផ្ទៃពណ៌ក្រហមចាស់ បើកដូចទ្វារប្រាសាទ។"
+  },
+  "config": {
+   "layout": "gate",
+   "events": "timeline",
+   "ornament": "kbach",
+   "animation": "gates",
+   "khmerNames": "moul",
+   "samplePhoto": "silk-wine",
+   "colors": {
+    "bg": "#4A1F2D",
+    "surface": "#5A2838",
+    "ink": "#F7EBD3",
+    "primary": "#E7D5AF",
+    "accent": "#C8A66A"
+   }
+  }
+ },
+ {
+  "slug": "kbach-heritage",
+  "name": {
+   "en": "Kbach Heritage",
+   "km": "ក្បាច់បុរាណ"
+  },
+  "category": "traditional",
+  "style": "traditional",
+  "plan": "premium",
+  "languages": [
+   "km",
+   "en"
+  ],
+  "description": {
+   "en": "A pointed Khmer arch frames your portrait, in lacquer red and antique gold.",
+   "km": "ក្បាច់ទ្វារខ្មែរព័ទ្ធជុំវិញរូបថត ពណ៌ក្រហមនិងមាសបុរាណ។"
+  },
+  "config": {
+   "layout": "arch",
+   "events": "cards",
+   "ornament": "kbach",
+   "animation": "gates",
+   "khmerNames": "moul",
+   "samplePhoto": "silk-red",
+   "colors": {
+    "bg": "#F6EBD5",
+    "surface": "#FFF8EA",
+    "ink": "#3B2418",
+    "primary": "#7A2222",
+    "accent": "#B08A45"
+   }
+  }
+ },
+ {
+  "slug": "angkor-dawn",
+  "name": {
+   "en": "Angkor Dawn",
+   "km": "អរុណអង្គរ"
+  },
+  "category": "traditional",
+  "style": "elegant",
+  "plan": "classic",
+  "languages": [
+   "km",
+   "en"
+  ],
+  "description": {
+   "en": "Sandstone tones with a tall side border drawn from carved lintels.",
+   "km": "ពណ៌ថ្មភក់ ជាមួយស៊ុមក្បាច់បញ្ឈរ។"
+  },
+  "config": {
+   "layout": "column",
+   "events": "ledger",
+   "ornament": "lotus",
+   "animation": "fade",
+   "khmerNames": "moul",
+   "samplePhoto": "silk-sand",
+   "colors": {
+    "bg": "#EFE3CC",
+    "surface": "#F8F0DF",
+    "ink": "#33261D",
+    "primary": "#6B3F24",
+    "accent": "#A9803F"
+   }
+  }
+ },
+ {
+  "slug": "ivory-arch",
+  "name": {
+   "en": "Ivory Arch",
+   "km": "ក្លោងទ្វារភ្លុក"
+  },
+  "category": "modern",
+  "style": "elegant",
+  "plan": "classic",
+  "languages": [
+   "km",
+   "en"
+  ],
+  "description": {
+   "en": "An editorial layout with a large portrait and quiet, confident type.",
+   "km": "ប្លង់ទំនើប រូបថតធំ និងអក្សរស្អាតសាមញ្ញ។"
+  },
+  "config": {
+   "layout": "split",
+   "events": "ledger",
+   "ornament": "line",
+   "animation": "fade",
+   "khmerNames": "serif",
+   "samplePhoto": "silk-ivory",
+   "colors": {
+    "bg": "#FAF7F1",
+    "surface": "#FFFFFF",
+    "ink": "#252020",
+    "primary": "#4A1F2D",
+    "accent": "#C8A66A"
+   }
+  }
+ },
+ {
+  "slug": "midnight-orchid",
+  "name": {
+   "en": "Midnight Orchid",
+   "km": "អ័រគីដេរាត្រី"
+  },
+  "category": "modern",
+  "style": "luxury",
+  "plan": "premium",
+  "languages": [
+   "km",
+   "en"
+  ],
+  "description": {
+   "en": "Your photograph fills the screen, with names set over an evening shade.",
+   "km": "រូបថតពេញអេក្រង់ ជាមួយឈ្មោះលើស្រមោលរាត្រី។"
+  },
+  "config": {
+   "layout": "fullbleed",
+   "events": "cards",
+   "ornament": "line",
+   "animation": "fade",
+   "khmerNames": "serif",
+   "samplePhoto": "silk-night",
+   "colors": {
+    "bg": "#14161F",
+    "surface": "#1E2130",
+    "ink": "#EEE9E0",
+    "primary": "#E9D9B6",
+    "accent": "#B99A62"
+   }
+  }
+ },
+ {
+  "slug": "sovereign-seal",
+  "name": {
+   "en": "Sovereign Seal",
+   "km": "ត្រារាជ"
+  },
+  "category": "royal",
+  "style": "luxury",
+  "plan": "royal",
+  "languages": [
+   "km",
+   "en"
+  ],
+  "description": {
+   "en": "A monogram medallion in emerald and gold for formal celebrations.",
+   "km": "ត្រាអក្សរកាត់ពណ៌មរកតនិងមាស សម្រាប់ពិធីផ្លូវការ។"
+  },
+  "config": {
+   "layout": "medallion",
+   "events": "centered",
+   "ornament": "kbach",
+   "animation": "seal",
+   "khmerNames": "moul",
+   "samplePhoto": "silk-emerald",
+   "colors": {
+    "bg": "#0F2A28",
+    "surface": "#163735",
+    "ink": "#F1E7CE",
+    "primary": "#E3CB91",
+    "accent": "#C4A15C"
+   }
+  }
+ },
+ {
+  "slug": "lotus-bloom",
+  "name": {
+   "en": "Lotus Bloom",
+   "km": "ផ្កាឈូករីក"
+  },
+  "category": "floral",
+  "style": "romantic",
+  "plan": "premium",
+  "languages": [
+   "km",
+   "en"
+  ],
+  "description": {
+   "en": "Lotus sprays gather around a round portrait in soft rose.",
+   "km": "ផ្កាឈូកព័ទ្ធជុំវិញរូបថតរាងមូល ពណ៌ផ្កាឈូកស្រទន់។"
+  },
+  "config": {
+   "layout": "bloom",
+   "events": "timeline",
+   "ornament": "lotus",
+   "animation": "petals",
+   "khmerNames": "moul",
+   "samplePhoto": "silk-blush",
+   "colors": {
+    "bg": "#FBEFEC",
+    "surface": "#FFF9F7",
+    "ink": "#3F2A2E",
+    "primary": "#8E3B55",
+    "accent": "#C99A6B"
+   }
+  }
+ },
+ {
+  "slug": "jasmine-garden",
+  "name": {
+   "en": "Jasmine Garden",
+   "km": "សួនម្លិះ"
+  },
+  "category": "floral",
+  "style": "romantic",
+  "plan": "classic",
+  "languages": [
+   "km",
+   "en"
+  ],
+  "description": {
+   "en": "Bride and groom side by side among jasmine, in garden green.",
+   "km": "កូនកំលោះកូនក្រមុំឈរក្បែរគ្នា ក្នុងសួនផ្កាម្លិះ។"
+  },
+  "config": {
+   "layout": "portraits",
+   "events": "centered",
+   "ornament": "floral",
+   "animation": "petals",
+   "khmerNames": "serif",
+   "samplePhoto": "silk-sage",
+   "colors": {
+    "bg": "#EEF1E7",
+    "surface": "#FAFBF6",
+    "ink": "#24322A",
+    "primary": "#35513F",
+    "accent": "#AE9255"
+   }
+  }
+ },
+ {
+  "slug": "quiet-ink",
+  "name": {
+   "en": "Quiet Ink",
+   "km": "ទឹកខ្មៅស្ងប់"
+  },
+  "category": "minimalist",
+  "style": "minimal",
+  "plan": "classic",
+  "languages": [
+   "km",
+   "en"
+  ],
+  "description": {
+   "en": "Large lettering and open space. No photograph needed.",
+   "km": "អក្សរធំ ទំហំទូលាយ មិនចាំបាច់មានរូបថត។"
+  },
+  "config": {
+   "layout": "type",
+   "events": "ledger",
+   "ornament": "none",
+   "animation": "fade",
+   "khmerNames": "serif",
+   "samplePhoto": "silk-ivory",
+   "colors": {
+    "bg": "#FFFFFF",
+    "surface": "#F6F4F1",
+    "ink": "#1F1B1B",
+    "primary": "#1F1B1B",
+    "accent": "#8D6F3F"
+   }
+  }
+ },
+ {
+  "slug": "white-silk",
+  "name": {
+   "en": "White Silk",
+   "km": "សូត្រស"
+  },
+  "category": "minimalist",
+  "style": "minimal",
+  "plan": "classic",
+  "languages": [
+   "km",
+   "en"
+  ],
+  "description": {
+   "en": "A single soft arch on cream, simple and calm.",
+   "km": "ក្លោងទ្វារតែមួយលើពណ៌ក្រែម សាមញ្ញនិងស្ងប់ស្ងាត់។"
+  },
+  "config": {
+   "layout": "arch",
+   "events": "centered",
+   "ornament": "line",
+   "animation": "fade",
+   "khmerNames": "moul",
+   "samplePhoto": "silk-ivory",
+   "colors": {
+    "bg": "#F3EDE3",
+    "surface": "#FFFFFF",
+    "ink": "#2B2523",
+    "primary": "#4A1F2D",
+    "accent": "#B7975D"
+   }
+  }
+ },
+ {
+  "slug": "promise-day",
+  "name": {
+   "en": "Promise Day",
+   "km": "ថ្ងៃសន្យា"
+  },
+  "category": "engagement",
+  "style": "romantic",
+  "plan": "classic",
+  "languages": [
+   "km",
+   "en"
+  ],
+  "description": {
+   "en": "Warm apricot and a floral crown for an engagement ceremony.",
+   "km": "ពណ៌ទឹកក្រូចស្រទន់ សម្រាប់ពិធីភ្ជាប់ពាក្យ។"
+  },
+  "config": {
+   "layout": "bloom",
+   "events": "cards",
+   "ornament": "floral",
+   "animation": "petals",
+   "khmerNames": "moul",
+   "samplePhoto": "silk-sand",
+   "colors": {
+    "bg": "#FCF3E8",
+    "surface": "#FFFBF5",
+    "ink": "#3C2A22",
+    "primary": "#A04A32",
+    "accent": "#C39A58"
+   }
+  }
+ },
+ {
+  "slug": "golden-evening",
+  "name": {
+   "en": "Golden Evening",
+   "km": "ល្ងាចមាស"
+  },
+  "category": "reception",
+  "style": "luxury",
+  "plan": "premium",
+  "languages": [
+   "km",
+   "en"
+  ],
+  "description": {
+   "en": "The date takes centre stage, made for an evening reception.",
+   "km": "កាលបរិច្ឆេទលេចធ្លោ សម្រាប់ពិធីជប់លៀងពេលល្ងាច។"
+  },
+  "config": {
+   "layout": "marquee",
+   "events": "ledger",
+   "ornament": "line",
+   "animation": "seal",
+   "khmerNames": "serif",
+   "samplePhoto": "silk-wine",
+   "colors": {
+    "bg": "#28151D",
+    "surface": "#37202A",
+    "ink": "#F5E9D6",
+    "primary": "#DDBE82",
+    "accent": "#C8A66A"
+   }
+  }
+ }
+]

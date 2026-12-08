@@ -1,0 +1,21 @@
+# Run ONLY on a machine inside Cambodia that you control. It passes two Bakong calls
+# through for your own server and refuses everything else. See docs/DEPLOY.md.
+{$RELAY_DOMAIN} {
+	@mine {
+		header X-Relay-Key {$RELAY_KEY}
+		path /v1/check_transaction_by_md5 /v1/renew_token
+		method POST
+	}
+	handle @mine {
+		reverse_proxy https://api-bakong.nbc.gov.kh {
+			header_up Host api-bakong.nbc.gov.kh
+			header_up -X-Relay-Key
+			header_up -X-Forwarded-For
+			header_up -X-Forwarded-Host
+			header_up -X-Forwarded-Proto
+		}
+	}
+	handle {
+		respond 403
+	}
+}

@@ -1,0 +1,125 @@
+[
+ {
+  "id": "starter",
+  "price_usd": 0,
+  "name": {
+   "en": "Starter",
+   "km": "ចាប់ផ្ដើម"
+  },
+  "features": {
+   "en": [
+    "Try every design before paying",
+    "Private preview link",
+    "Event details and photos"
+   ],
+   "km": [
+    "សាកល្បងគំរូទាំងអស់មុនបង់ប្រាក់",
+    "តំណមើលជាមុនឯកជន",
+    "ព័ត៌មានកម្មវិធី និងរូបថត"
+   ]
+  },
+  "limits": {
+   "publish": false,
+   "events": 1,
+   "guests": 0,
+   "replies": false,
+   "studio": false
+  }
+ },
+ {
+  "id": "classic",
+  "price_usd": 5.99,
+  "name": {
+   "en": "Classic",
+   "km": "បុរាណ"
+  },
+  "features": {
+   "en": [
+    "Classic templates",
+    "Couple photographs",
+    "KHQR display",
+    "Public invitation link",
+    "Up to 3 events"
+   ],
+   "km": [
+    "គំរូបុរាណ",
+    "រូបថតគូស្នេហ៍",
+    "បង្ហាញ KHQR",
+    "តំណធៀបសាធារណៈ",
+    "កម្មវិធីរហូតដល់ ៣"
+   ]
+  },
+  "limits": {
+   "publish": true,
+   "events": 3,
+   "guests": 0,
+   "replies": false,
+   "studio": false
+  }
+ },
+ {
+  "id": "premium",
+  "price_usd": 12.99,
+  "featured": true,
+  "name": {
+   "en": "Premium",
+   "km": "ពិសេស"
+  },
+  "features": {
+   "en": [
+    "Premium templates",
+    "Up to 300 personal guest links",
+    "RSVP and guest list",
+    "Guest wishes",
+    "Design studio: colours, fonts, styles, animations",
+    "Background music",
+    "Up to 5 events"
+   ],
+   "km": [
+    "គំរូពិសេស",
+    "តំណផ្ទាល់ខ្លួនភ្ញៀវរហូតដល់ ៣០០",
+    "ការឆ្លើយតប និងបញ្ជីភ្ញៀវ",
+    "សារជូនពរពីភ្ញៀវ",
+    "ស្ទូឌីយោរចនា៖ ពណ៌ អក្សរ រចនាបថ ចលនា",
+    "តន្ត្រីផ្ទៃខាងក្រោយ",
+    "កម្មវិធីរហូតដល់ ៥"
+   ]
+  },
+  "limits": {
+   "publish": true,
+   "events": 5,
+   "guests": 300,
+   "replies": true,
+   "studio": true
+  }
+ },
+ {
+  "id": "royal",
+  "price_usd": 24.99,
+  "name": {
+   "en": "Royal",
+   "km": "រាជវាំង"
+  },
+  "features": {
+   "en": [
+    "Royal templates",
+    "Everything in Premium",
+    "Unlimited guests (fair use: 3,000)",
+    "Up to 10 events"
+   ],
+   "km": [
+    "គំរូរាជវាំង",
+    "អ្វីៗទាំងអស់ក្នុងកញ្ចប់ពិសេស",
+    "ភ្ញៀវមិនកំណត់ (រហូតដល់ ៣០០០)",
+    "កម្មវិធីរហូតដល់ ១០"
+   ]
+  },
+  "limits": {
+   "publish": true,
+   "events": 10,
+   "guests": 3000,
+   "replies": true,
+   "studio": true
+  }
+ }
+]

@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: wedkhmer
+      POSTGRES_DB: wedkhmer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wedkhmer"]
+      interval: 5s
+      retries: 10
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment:
+      DATABASE_URL: postgresql+psycopg://wedkhmer:${POSTGRES_PASSWORD}@db:5432/wedkhmer
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      BAKONG_TOKEN: ${BAKONG_TOKEN:-}
+      BAKONG_EMAIL: ${BAKONG_EMAIL:-}
+      BAKONG_BASE_URL: ${BAKONG_BASE_URL:-https://api-bakong.nbc.gov.kh}
+      BAKONG_RELAY_KEY: ${BAKONG_RELAY_KEY:-}
+      PAYMENT_WATCH_SECONDS: ${PAYMENT_WATCH_SECONDS:-20}
+    volumes: [media:/data/media]
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["127.0.0.1:8000:8000"]
+  frontend:
+    build: { context: ., dockerfile: frontend/Dockerfile }
+    environment:
+      API_URL: http://backend:8000
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+    depends_on: [backend]
+    ports: ["3000:3000"]
+volumes:
+  pgdata:
+  media:

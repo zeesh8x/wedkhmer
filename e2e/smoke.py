@@ -1,0 +1,205 @@
+"""Browser tests. Requires the web app on BASE (default http://localhost:3000). Usage: python e2e/smoke.py [screenshot_dir]"""
+import os, sys, io, re
+from pathlib import Path
+from PIL import Image
+from playwright.sync_api import sync_playwright, expect
+
+BASE = os.environ.get("BASE", "http://localhost:3000")
+SHOTS = Path(sys.argv[1] if len(sys.argv) > 1 else "e2e/shots"); SHOTS.mkdir(parents=True, exist_ok=True)
+TOKEN = "7f3ka9d2m4qx8rvt"
+PAGES = ["/", "/templates", "/templates/royal-khmer", "/pricing", "/login", "/register", "/forgot-password", "/create", "/create/design", "/checkout", "/contact", "/terms", "/privacy", "/refunds",
+         "/dashboard", "/dashboard/wedding", "/dashboard/guests", "/dashboard/guests/g1", "/dashboard/events", "/dashboard/blessings",
+         "/dashboard/ai-designer", "/dashboard/analytics", "/dashboard/settings", "/i/sokha-dara", f"/i/sokha-dara/{TOKEN}", "/i/draft"]
+VIEWPORTS = {"desktop": (1366, 900), "tablet": (820, 1180), "mobile": (375, 812)}
+problems = []
+
+def watch(page, label):
+    page.on("pageerror", lambda e: problems.append(f"{label} pageerror {e}"))
+    page.on("console", lambda m: m.type == "error" and problems.append(f"{label} console {page.url} {m.text[:300]}"))
+
+def studio_flow(browser):
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900}); page = ctx.new_page(); watch(page, "studio")
+    page.goto(BASE + "/create/design", wait_until="networkidle")
+    page.get_by_role("button", name="Try it with the sample couple").click()
+    expect(page.get_by_test_id("studio-plan")).to_contain_text("Royal")
+    page.get_by_role("button", name="sapphire").click()
+    page.get_by_text("Fonts", exact=True).click(); page.get_by_role("button", name="Cinzel").click(); page.get_by_role("button", name="គូលែន").click()
+    page.get_by_text("Style", exact=True).click(); page.get_by_label("Card layout").select_option("medallion")
+    card = page.get_by_test_id("studio-card"); expect(card.locator("[style*='--i-bg']").first).to_have_attribute("style", re.compile("#14213D.*Koulen|Koulen.*#14213D", re.S))
+    page.screenshot(path=SHOTS / "studio.png")
+    page.get_by_text("Background music", exact=True).click()
+    page.get_by_role("button", name="Listen: Lotus Pond").click(); expect(page.get_by_role("button", name="Stop: Lotus Pond")).to_be_visible()
+    page.get_by_role("button", name="Stop: Lotus Pond").click()
+    expect(page.get_by_label("Upload your own song")).to_be_disabled()
+    page.get_by_label("I have the right").check()
+    page.get_by_label("Upload your own song").set_input_files({"name": "x.mp3", "mimeType": "audio/mpeg", "buffer": b"<script>alert(1)"})
+    expect(page.get_by_role("alert").filter(has_text="not readable audio")).to_be_visible()
+    song = Path(__file__).resolve().parent.parent / "frontend/public/music/lotus-pond.mp3"
+    page.get_by_label("Upload your own song").set_input_files({"name": "our-song.mp3", "mimeType": "audio/mpeg", "buffer": song.read_bytes()})
+    expect(page.get_by_role("button", name="Your song: our-song.mp3", exact=True)).to_be_visible()
+    page.get_by_text("Opening animation", exact=True).click(); page.get_by_role("button", name="Wax-seal envelope").click()
+    phone = page.get_by_test_id("studio-phone")
+    page.wait_for_timeout(500); page.screenshot(path=SHOTS / "studio-envelope.png")
+    phone.get_by_role("button", name=re.compile("Open invitation|បើកធៀប")).click()
+    expect(page.get_by_role("dialog")).to_have_count(0, timeout=8000)
+    toggle = phone.get_by_role("button", name=re.compile("Pause music|ផ្អាកតន្ត្រី")); expect(toggle).to_be_visible()
+    toggle.click(); expect(phone.get_by_role("button", name=re.compile("Play music|ចាក់តន្ត្រី"))).to_be_visible()
+    expect(page.get_by_test_id("studio-status")).to_contain_text("saved")
+    page.reload(wait_until="networkidle")
+    page.get_by_text("Background music", exact=True).click(); expect(page.get_by_role("button", name="Your song: our-song.mp3", exact=True)).to_have_attribute("aria-pressed", "true")
+    page.get_by_role("button", name="Back to preview").click(); page.wait_for_url("**/create?step=7")
+    expect(page.get_by_test_id("total")).to_have_text("$24.99")
+    page.goto(BASE + "/templates/quiet-ink", wait_until="networkidle"); page.get_by_role("button", name="Customise this design").click(); page.wait_for_url("**/create")
+    page.goto(BASE + "/create/design", wait_until="networkidle")
+    expect(page.get_by_test_id("studio-plan")).to_contain_text("Premium")
+    page.get_by_role("button", name="Reset to the template").click(); expect(page.get_by_test_id("studio-plan")).to_contain_text("Classic")
+    print("ok design studio, envelope, music, plan gate")
+    ctx.close()
+
+def layout_sweep(browser):
+    for vp, (w, h) in VIEWPORTS.items():
+        for lang in ("en", "km"):
+            ctx = browser.new_context(viewport={"width": w, "height": h})
+            ctx.add_cookies([{"name": "wk_lang", "value": lang, "url": BASE}])
+            page = ctx.new_page(); watch(page, f"{vp}/{lang}")
+            for path in PAGES:
+                r = page.goto(BASE + path, wait_until="networkidle")
+                assert r.status == 200, (path, r.status)
+                assert page.locator("html").get_attribute("lang") == lang
+                over = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+                if over > 1: problems.append(f"{vp}/{lang} {path} horizontal overflow {over}px")
+                name = re.sub(r"\W+", "_", path).strip("_") or "home"
+                page.screenshot(path=SHOTS / f"{vp}-{lang}-{name}.png", full_page=True)
+            ctx.close()
+            print("swept", vp, lang, flush=True)
+
+def png(color=(120, 30, 50)):
+    b = io.BytesIO(); Image.new("RGB", (900, 700), color).save(b, "PNG"); return {"name": "p.png", "mimeType": "image/png", "buffer": b.getvalue()}
+
+def flows(browser):
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900}); page = ctx.new_page(); watch(page, "flow")
+    ctx.grant_permissions(["clipboard-read", "clipboard-write"])
+    page.goto(BASE + "/", wait_until="networkidle")
+    page.get_by_role("button", name="ខ្មែរ").first.click()
+    expect(page.locator("h1")).to_contain_text("ស្នេហារបស់អ្នក")
+    page.reload(); expect(page.locator("html")).to_have_attribute("lang", "km")
+    page.get_by_role("button", name="EN", exact=True).first.click(); expect(page.locator("h1")).to_contain_text("Your Love.")
+    print("ok language switching")
+
+    page.goto(BASE + "/templates", wait_until="networkidle")
+    expect(page.get_by_test_id("template-card")).to_have_count(12)
+    page.get_by_label("Category").select_option("floral"); expect(page.get_by_test_id("template-card")).to_have_count(2)
+    page.get_by_role("button", name="Add to favourites").first.click()
+    page.get_by_label("Category").select_option(""); page.get_by_label("Favourites only").check(); expect(page.get_by_test_id("template-card")).to_have_count(1)
+    print("ok gallery filters and favourites")
+
+    page.goto(BASE + "/templates/lotus-bloom", wait_until="networkidle")
+    page.get_by_label("Bride's name").fill("មាលា"); page.get_by_label("Groom's name").fill("Rithy")
+    expect(page.get_by_test_id("preview-frame")).to_contain_text("Rithy")
+    page.get_by_role("button", name="Desktop").click()
+    page.get_by_role("button", name="Play the opening").click()
+    page.get_by_role("button", name=re.compile("Open invitation|បើកធៀប")).click()
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    page.get_by_role("button", name="Customise this design").click()
+    page.wait_for_url("**/create")
+    expect(page.get_by_label("Groom's full name (Latin)")).to_have_value("Rithy")
+    expect(page.get_by_label("Bride's name in Khmer")).to_have_value("មាលា")
+    print("ok preview and customise")
+
+    page.get_by_label("Bride's full name (Latin)").fill("Mealea")
+    page.get_by_role("button", name="Next", exact=True).click()
+    page.get_by_role("button", name="Next", exact=True).click()
+    expect(page.get_by_text("Check the highlighted fields.")).to_be_visible()
+    def event(i, name, start):
+        e = page.get_by_test_id("event").nth(i)
+        e.get_by_label("Event name", exact=True).fill(name); e.get_by_label("Date").fill("2027-03-06"); e.get_by_label("Start time").fill(start)
+        e.get_by_label("Venue name").fill("Sample Hall"); e.get_by_label("Venue address").fill("Phnom Penh")
+    event(0, "Wedding Ceremony", "09:00")
+    page.get_by_role("button", name="Add another event").click(); event(1, "Reception", "18:00")
+    page.get_by_role("button", name="Next", exact=True).click()
+    expect(page.locator("h1")).to_have_text("Your photographs")
+    pre = page.locator("section", has=page.get_by_role("heading", name="Pre-wedding"))
+    pre.locator("input[type=file]").set_input_files([png(), png((20, 90, 60))])
+    expect(pre.get_by_test_id("photo")).to_have_count(2)
+    first = pre.locator("img").first.get_attribute("src")
+    pre.get_by_role("button", name="Move later").first.click(); assert pre.locator("img").nth(1).get_attribute("src") == first
+    pre.get_by_role("button", name="Remove").first.click(); expect(pre.get_by_test_id("photo")).to_have_count(1)
+    pre.locator("input[type=file]").set_input_files({"name": "fake.png", "mimeType": "image/png", "buffer": b"<script>"})
+    expect(pre.get_by_role("alert")).to_contain_text("not a readable image")
+    print("ok events and photos")
+    page.get_by_role("button", name="Next", exact=True).click()
+    page.locator("main input[type=file]").set_input_files(png((255, 255, 255)))
+    page.get_by_role("button", name="Next", exact=True).click(); expect(page.get_by_text("Check the highlighted fields.")).to_be_visible()
+    page.get_by_label("Recipient name").fill("MEALEA RITHY")
+    page.get_by_role("button", name="Next", exact=True).click()
+    page.get_by_role("button", name=re.compile("^Warm")).click()
+    page.get_by_role("button", name="Next", exact=True).click()
+    expect(page.get_by_test_id("template-card").first).to_contain_text("Mealea")
+    page.locator("main").get_by_role("button", name="Selected").first.wait_for()
+    page.get_by_role("button", name="Next", exact=True).click()
+    expect(page.get_by_test_id("total")).to_have_text("$12.99")
+    expect(page.get_by_test_id("final-preview")).to_contain_text("MEALEA RITHY")
+    page.wait_for_timeout(900); page.reload(wait_until="networkidle")
+    expect(page.get_by_test_id("final-preview")).to_contain_text("Sample Hall")
+    page.screenshot(path=SHOTS / "flow-review.png")
+    page.get_by_role("button", name="Continue to checkout").click(); page.wait_for_url("**/checkout")
+    expect(page.get_by_text("Create an account or log in to pay")).to_be_visible()
+    page.get_by_role("link", name="View your draft invitation").click()
+    page.get_by_role("button", name="Open invitation").click(); expect(page.locator("main")).to_contain_text("Sample Hall")
+    print("ok wizard, autosave, checkout, draft view")
+
+    page.goto(BASE + f"/i/sokha-dara/{TOKEN}", wait_until="networkidle")
+    expect(page.get_by_role("dialog")).to_contain_text("គ្រួសារ ចាន់")
+    page.screenshot(path=SHOTS / "flow-opening.png")
+    page.get_by_role("button", name="បើកធៀប").click(); expect(page.get_by_role("dialog")).to_have_count(0)
+    expect(page.get_by_test_id("greeting")).to_contain_text("ចាន់")
+    page.get_by_role("button", name="English", exact=True).click()
+    expect(page.get_by_test_id("greeting")).to_have_text("Dear Chan Family")
+    page.get_by_role("button", name="Change reply").click()
+    options = page.get_by_label("How many will attend?").locator("option"); expect(options).to_have_count(5)
+    page.get_by_label("How many will attend?").select_option("2")
+    page.get_by_label("Names of those attending").fill("A\nB\nC")
+    page.get_by_role("button", name="Send reply").click(); expect(page.get_by_role("alert").filter(has_text="more than the seats")).to_be_visible()
+    page.get_by_label("How many will attend?").select_option("5")
+    page.get_by_role("button", name="Send reply").click(); expect(page.get_by_text("Your reply is saved.")).to_be_visible()
+    page.get_by_text("Tell the couple about your gift").click()
+    gift = page.locator("details"); gift.get_by_label("Amount").fill("-3"); gift.get_by_role("button", name="Record my note").click(); expect(gift.get_by_role("alert")).to_be_visible()
+    gift.get_by_label("Amount").fill("50"); gift.get_by_role("button", name="Record my note").click(); expect(page.get_by_text("Recorded as unverified")).to_be_visible()
+    page.get_by_label("Your wish").fill("សូមជូនពរ"); page.get_by_role("button", name="Post wish").click(); expect(page.locator("main")).to_contain_text("សូមជូនពរ")
+    print("ok personal invitation, RSVP limit, gift report, wish")
+
+    page.goto(BASE + "/dashboard/blessings", wait_until="networkidle")
+    expect(page.locator("main")).to_contain_text("$150")
+    with page.expect_download() as d: page.get_by_role("button", name="Download CSV").click()
+    csv = Path(d.value.path()).read_text("utf-8-sig"); assert csv.count("unverified") >= 3 and "សូមជូនពរ" in csv
+    page.goto(BASE + "/dashboard/guests", wait_until="networkidle")
+    expect(page.get_by_test_id("guest-row")).to_have_count(6)
+    page.get_by_role("button", name="Add guest").click(); dlg = page.get_by_role("dialog")
+    dlg.get_by_label("Guest name").fill("គ្រួសារ សុខ"); dlg.get_by_label("Invitation type").select_option("household"); dlg.get_by_label("Maximum attendees").fill("3")
+    dlg.get_by_role("button", name="Save guest").click(); expect(page.get_by_test_id("guest-row")).to_have_count(7)
+    page.get_by_label("Search").fill("សុខ"); expect(page.get_by_test_id("guest-row")).to_have_count(1)
+    page.get_by_role("button", name="Copy link").click(); url = page.evaluate("navigator.clipboard.readText()")
+    assert re.search(r"/i/sokha-dara/[0-9a-f]{24}$", url), url
+    page.goto(url, wait_until="networkidle"); expect(page.get_by_role("dialog")).to_contain_text("គ្រួសារ សុខ")
+    page.goto(BASE + "/dashboard/guests", wait_until="networkidle"); page.get_by_role("link", name="គ្រួសារ សុខ").click()
+    page.once("dialog", lambda x: x.accept()); page.get_by_role("button", name="Delete").click(); expect(page.get_by_test_id("guest-row")).to_have_count(6)
+    page.goto(url, wait_until="networkidle"); expect(page.locator("h1")).to_contain_text("not found")
+    print("ok dashboard guests and blessings")
+    page.goto(BASE + "/dashboard/ai-designer", wait_until="networkidle")
+    expect(page.get_by_test_id("ai-notice")).to_be_visible()
+    page.get_by_label("Describe the invitation").fill("floral pink romantic"); page.get_by_role("button", name="Suggest a design").click()
+    expect(page.get_by_test_id("suggestion")).to_contain_text("Lotus Bloom")
+    page.get_by_role("button", name="Apply to my draft").click(); expect(page.get_by_text("Applied to your draft.")).to_be_visible()
+    page.goto(BASE + "/login", wait_until="networkidle"); page.get_by_role("button", name="Log in").click(); expect(page.get_by_text("Enter a valid email address")).to_be_visible()
+    page.goto(BASE + "/", wait_until="networkidle")
+    m = browser.new_page(viewport={"width": 375, "height": 812}); watch(m, "menu"); m.goto(BASE + "/", wait_until="networkidle")
+    m.get_by_role("button", name="Menu").click(); m.get_by_role("link", name="Pricing").first.click(); m.wait_for_url("**/pricing")
+    print("ok designer, auth validation, mobile menu")
+    ctx.close()
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    flows(b); studio_flow(b); layout_sweep(b)
+    b.close()
+print("\n".join(problems) or "no console errors or overflow")
+sys.exit(1 if problems else 0)
