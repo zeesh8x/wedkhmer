@@ -1,3 +1,4 @@
+import logging
 import re
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -106,6 +107,7 @@ def stream(media: Media, range_header: str | None) -> Response:
     try:
         data = get_storage().get(media.storage_key)
     except Exception:
+        logging.exception("storage.get failed for media %s", media.storage_key)
         raise HTTPException(404, "File not found") from None
     headers = {"Cache-Control": "private, max-age=3600", "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff"}
     match = re.fullmatch(r"bytes=(\d*)-(\d*)", range_header or "")
@@ -124,6 +126,8 @@ def stream(media: Media, range_header: str | None) -> Response:
 def read_media(media_id: uuid.UUID, range: str | None = Header(None), user: User = Depends(current_user), db: Session = Depends(get_db)):
     row = db.scalar(select(Media).join(Wedding, Media.wedding_id == Wedding.id).where(Media.id == media_id, Wedding.user_id == user.id))
     if not row:
+        owner = db.scalar(select(Wedding.user_id).join(Media, Media.wedding_id == Wedding.id).where(Media.id == media_id))
+        logging.warning("media %s: requesting user=%s, actual wedding owner=%s", media_id, user.id, owner)
         raise HTTPException(404, "File not found")
     return stream(row, range)
 
