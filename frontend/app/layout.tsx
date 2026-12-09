@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { WakeBackend } from "@/components/site/wake-backend";
 import "@fontsource-variable/figtree";
 import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/600.css";
@@ -27,5 +28,5 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: "#4A1F2D" };
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { locale } = await getI18n();
-  return <html lang={locale}><body><LocaleProvider locale={locale}>{children}</LocaleProvider></body></html>;
+  return <html lang={locale}><body><WakeBackend /><LocaleProvider locale={locale}>{children}</LocaleProvider></body></html>;
 }
