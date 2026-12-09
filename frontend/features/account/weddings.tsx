@@ -43,7 +43,7 @@ export function MyWeddings({ user }: { user: User }) {
   const revoke = (w: Saved) => run(async () => { await api(`/weddings/${w.id}/preview-link`, { method: "DELETE" }); setLinks((l) => ({ ...l, [w.id]: null })); });
 
   return <><PageHead title={c.mine_title}><Button onClick={fresh} disabled={busy}><Plus />{c.newWedding}</Button></PageHead>
-    <div className="mb-4"><CloudNote /></div>
+    <div className="mb-4"><CloudNote onlyIfDraft /></div>
     {failed && <p role="alert" className="mb-4 border-l-2 border-red-700 bg-red-50 p-3 text-red-900">{c.failed} <button type="button" className="underline" onClick={() => void load()}>{c.retry}</button></p>}
     {items === null ? !failed && <p role="status">{t.common.loading}</p> : !items.length ? <p className="border border-dashed border-gold p-10 text-center">{c.empty}</p> :
       <ul className="divide-y divide-line border border-line bg-white">{items.map((x) => { const w = x.wedding; const link = links[x.id];
